@@ -84,7 +84,7 @@ def samples_dir() -> Path:
 
 
 def _make_pdf(path: Path) -> None:
-    import fitz  # noqa: PLC0415
+    import pymupdf as fitz  # noqa: PLC0415
 
     pages = [
         "Acme Corporation Annual Report 2024. This report covers the fiscal year ending "
@@ -103,7 +103,7 @@ def _make_pdf(path: Path) -> None:
 
 def _make_scanned_pdf(path: Path) -> None:
     """A PDF whose only page is an image of text (no text layer) - needs OCR."""
-    import fitz  # noqa: PLC0415
+    import pymupdf as fitz  # noqa: PLC0415
     from PIL import Image, ImageDraw, ImageFont  # noqa: PLC0415
 
     img = Image.new("RGB", (1700, 600), "white")
