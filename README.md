@@ -6,6 +6,26 @@ Upload documents, even scanned ones, and ask questions in plain language. Follow
 
 ![CI](https://github.com/ashura-code/doc-qa-assistant/actions/workflows/ci.yml/badge.svg)
 
+```mermaid
+flowchart LR
+    subgraph index["1 · Index your documents"]
+        direction TB
+        files["📄 PDF · Word · Excel · scans"] --> extract["Extract text page by page<br/>(OCR for scanned pages)"]
+        extract --> split["Split into chunks<br/>that keep their page number"]
+        split --> embed["Embed and store<br/>in Postgres + pgvector"]
+    end
+
+    subgraph ask["2 · Ask questions"]
+        direction TB
+        q["💬 Question<br/>(follow-ups rewritten)"] --> search["Hybrid search<br/>vector + keyword → RRF"]
+        search --> rr["Rerank with a<br/>cross-encoder"]
+        rr --> llm["Claude writes the answer<br/>from numbered sources"]
+        llm --> out["✅ Answer with [1] [2] citations<br/>→ file + page + passage"]
+    end
+
+    embed -.-> search
+```
+
 | | |
 |---|---|
 | **Backend** | FastAPI · SQLAlchemy · PostgreSQL 16 + pgvector |
@@ -86,7 +106,7 @@ flowchart LR
     subgraph backend["Backend container (FastAPI)"]
         api["REST API<br/>/api/documents · /api/chat"]
         ingest["Ingestion pipeline<br/>(background task)"]
-        graph["LangGraph<br/>Q&A workflow"]
+        qa["LangGraph<br/>Q&A workflow"]
         models["Local ONNX models<br/>embedder · reranker"]
         ocr["Tesseract OCR"]
     end
@@ -102,15 +122,15 @@ flowchart LR
 
     ui -- "/api (proxied by nginx)" --> api
     api --> ingest
-    api --> graph
+    api --> qa
     ingest --> ocr
     ingest --> models
     ingest --> files
     ingest --> docs
     ingest --> chunks
-    graph --> models
-    graph --> chunks
-    graph --> claude
+    qa --> models
+    qa --> chunks
+    qa --> claude
     api --> conv
 ```
 
