@@ -14,6 +14,7 @@ from app.rag.retrieval import Passage
 
 # Matches [3], [1, 2], [1,2,5] and ranges such as [2-4].
 _MARKER = re.compile(r"\[(\d+(?:\s*[-–,]\s*\d+)*)\]")
+_RUN = re.compile(r"(?:\[\d+\]){2,}")
 SNIPPET_CHARS = 320
 
 
@@ -70,6 +71,11 @@ def resolve_citations(answer: str, passages: list[Passage]) -> tuple[str, list[d
         return "".join(f"[{n}]" for n in new)
 
     text = _MARKER.sub(rewrite, answer)
+    # Adjacent markers such as "[2][1][2]" read better as "[1][2]".
+    text = _RUN.sub(
+        lambda m: "".join(f"[{n}]" for n in sorted({int(x) for x in re.findall(r"\d+", m.group(0))})),
+        text,
+    )
     text = re.sub(r"[ \t]+([.,;:])", r"\1", text)  # tidy space left by removed markers
 
     citations = []

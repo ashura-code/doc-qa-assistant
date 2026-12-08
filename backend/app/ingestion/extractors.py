@@ -84,7 +84,7 @@ def ocr_image(image) -> str:  # image: PIL.Image.Image
 
 
 def extract_pdf(path: Path) -> list[PageText]:
-    import fitz  # PyMuPDF  # noqa: PLC0415
+    import pymupdf as fitz  # noqa: PLC0415
     from PIL import Image  # noqa: PLC0415
 
     settings = get_settings()
